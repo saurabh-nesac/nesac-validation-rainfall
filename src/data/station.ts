@@ -1,6 +1,6 @@
 // src/data/stations.ts
-
-export const stations = [
+import type { Station } from "../types/station"
+export const stations:Station[] = [
   {
     name: "CACHER_KVK",
     state: "ASSAM",

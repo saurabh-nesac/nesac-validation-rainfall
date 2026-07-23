@@ -7,3 +7,28 @@ body,
     height:100%;
     margin:0;
 }
+.station-marker {
+
+    width: 14px;
+
+    height: 14px;
+
+    border-radius: 50%;
+
+    background: #2563eb;
+
+    border: 2px solid white;
+
+    cursor: pointer;
+
+    box-shadow: 0 0 8px rgba(0,0,0,.35);
+
+    transition: transform .15s ease;
+
+}
+
+.station-marker:hover {
+
+    transform: scale(1.4);
+
+}

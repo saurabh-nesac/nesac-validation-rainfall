@@ -1,66 +1,129 @@
-import { useEffect, useRef } from "react";
+// src/components/map/MapView.tsx
+import { useEffect, useRef, useState } from "react";
 import {
     Map,
     NavigationControl,
     ScaleControl,
 } from "maplibre-gl";
 
+import StationMarkers from "./StationMarkers";
+
+
 export default function MapView() {
+
     const mapContainer = useRef<HTMLDivElement>(null);
+
     const mapRef = useRef<Map | null>(null);
 
+    const [mapReady, setMapReady] = useState(false);
+
     useEffect(() => {
+
         if (!mapContainer.current) return;
 
         if (mapRef.current) return;
 
-        mapRef.current = new Map({
+        const map = new Map({
+
             container: mapContainer.current,
 
-            style:
-"https://demotiles.maplibre.org/style.json",
+            style: {
+                version: 8,
+
+                sources: {
+                    esri: {
+                        type: "raster",
+                        tiles: [
+                            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+                        ],
+                        tileSize: 256,
+                    },
+                },
+
+                layers: [
+                    {
+                        id: "esri",
+                        type: "raster",
+                        source: "esri",
+                    },
+                ],
+            },
 
             center: [92.5, 26.2],
 
-            zoom: 6,
+            zoom: 7,
+
+            minZoom: 5,
+
+            maxZoom: 18,
 
             attributionControl: false,
         });
+        console.log("Map instance:", map);
+console.log("Container:", mapContainer.current);
+map.on("load", () => {
+    console.log("Map loaded");
+});
 
-        mapRef.current.addControl(
+map.on("error", (e) => {
+    console.error("Map error:", e);
+});
+        mapRef.current = map;
+
+        map.addControl(
             new NavigationControl(),
             "top-left"
         );
 
-        mapRef.current.addControl(
+        map.addControl(
             new ScaleControl({
                 unit: "metric",
             }),
             "bottom-left"
         );
-        mapRef.current.on("load", () => {
-            console.log("Map loaded");
-            console.log(mapContainer.current?.getBoundingClientRect());
 
-            mapRef.current?.resize();
+        map.on("load", () => {
+
+            console.log("Map Loaded");
+
+            map.resize();
+
+            setMapReady(true);
+
         });
 
-        mapRef.current.on("error", (e) => {
+        map.on("error", (e) => {
             console.error(e);
         });
 
         return () => {
-            mapRef.current?.remove();
+
+            setMapReady(false);
+
+            map.remove();
+
             mapRef.current = null;
+
         };
+
     }, []);
 
     return (
-        <section className="flex-1 h-full border-red-500">
-            <div
-                ref={mapContainer}
-                className="h-full w-full border-blue-500"
-            />
+        <section className=" flex-1 min-w-0 min-h-0 ">
+    <div
+        ref={mapContainer}
+        className="w-full h-full"
+    />
+            {
+                mapReady &&
+                mapRef.current &&
+                (
+                    <StationMarkers
+                        map={mapRef.current}
+                    />
+                )
+            }
+
         </section>
     );
 }
