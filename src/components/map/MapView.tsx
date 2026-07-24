@@ -59,15 +59,7 @@ export default function MapView() {
 
             attributionControl: false,
         });
-        console.log("Map instance:", map);
-console.log("Container:", mapContainer.current);
-map.on("load", () => {
-    console.log("Map loaded");
-});
 
-map.on("error", (e) => {
-    console.error("Map error:", e);
-});
         mapRef.current = map;
 
         map.addControl(
@@ -82,18 +74,47 @@ map.on("error", (e) => {
             "bottom-left"
         );
 
+
+
+
         map.on("load", () => {
 
-            console.log("Map Loaded");
+            // map.addSource("bharatfs", {
+            //     type: "image",
+            //     url: latestImage,
+            //     coordinates: [
+            //         [89.5, 28.0],
+            //         [96.0, 28.0],
+            //         [96.0, 24.0],
+            //         [89.5, 24.0],
+            //     ],
+            // });
+            map.addSource("bharatfs", {
+                type: "raster",
+                tiles: ["/tiles/{z}/{x}/{y}.png"],
+                tileSize: 256,
+            });
+            map.addLayer({
+                id: "bharatfs",
+                type: "raster",
+                source: "bharatfs",
+                paint: {
+                    "raster-opacity": 0.6,
+                },
+            });
+            // map.addLayer({
+            //     id: "bharatfs",
+            //     type: "raster",
+            //     source: "bharatfs",
+            //     paint: {
+            //         "raster-opacity": 0.6,
+            //     },
+            // });
 
             map.resize();
 
             setMapReady(true);
 
-        });
-
-        map.on("error", (e) => {
-            console.error(e);
         });
 
         return () => {
@@ -110,10 +131,10 @@ map.on("error", (e) => {
 
     return (
         <section className=" flex-1 min-w-0 min-h-0 ">
-    <div
-        ref={mapContainer}
-        className="w-full h-full"
-    />
+            <div
+                ref={mapContainer}
+                className="w-full h-full"
+            />
             {
                 mapReady &&
                 mapRef.current &&
