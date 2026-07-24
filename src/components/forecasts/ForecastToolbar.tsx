@@ -1,107 +1,312 @@
-// src\components\forecasts\ForecastToolbar.tsx
-import ForecastTimeline from "./ForecastTimeline";
-// import ForecastMetadata from "./ForecastMetadata";
-// import PlaybackControls from "./PlaybackControls";
+// src/components/forecasts/ForecastToolbar.tsx
 
-import { useForecastStore } from "../../core/state/forecastStore";
+import ForecastTimeline from "./ForecastTimeline";
+
+import {
+    useForecastStore,
+} from "../../core/state/forecastStore";
+
 
 export default function ForecastToolbar() {
 
-    const frame = useForecastStore(
-        s => s.frames[s.currentIndex],
-    );
+    /*
+     * Shared validation time
+     */
+    const selectedValidTime =
+        useForecastStore(
+            s => s.selectedValidTime,
+        );
 
-    const runDate = useForecastStore(
-        s => s.runDate,
-    );
+    const setSelectedValidTime =
+        useForecastStore(
+            s => s.setSelectedValidTime,
+        );
 
-    const playing = useForecastStore(
-        s => s.playing,
-    );
 
-    const previous = useForecastStore(
-        s => s.previous,
-    );
+    /*
+     * Each component independently reads
+     * the data it needs from Zustand.
+     */
+    const wrfFrames =
+        useForecastStore(
+            s => s.wrfFrames,
+        );
 
-    const next = useForecastStore(
-        s => s.next,
-    );
+    const bfsFrames =
+        useForecastStore(
+            s => s.bfsFrames,
+        );
 
-    const toggle = useForecastStore(
-        s => s.togglePlayback,
-    );
+
+    /*
+     * Resolve the selected WRF frame.
+     */
+    const selectedTimestamp =
+        selectedValidTime.getTime();
+
+
+    const wrfFrame =
+        wrfFrames.find(
+            frame =>
+                frame.validTime.getTime()
+                === selectedTimestamp,
+        );
+
+
+    const bfsFrame =
+        bfsFrames.find(
+            frame =>
+                frame.validTime.getTime()
+                === selectedTimestamp,
+        );
+
+
+    /*
+     * Validation periods are currently defined
+     * by the three daily WRF products.
+     */
+    const currentIndex =
+        wrfFrames.findIndex(
+            frame =>
+                frame.validTime.getTime()
+                === selectedTimestamp,
+        );
+
+
+    function previous() {
+
+        if (currentIndex <= 0) {
+            return;
+        }
+
+        setSelectedValidTime(
+            wrfFrames[
+                currentIndex - 1
+            ].validTime,
+        );
+
+    }
+
+
+    function next() {
+
+        if (
+            currentIndex < 0
+            || currentIndex >=
+                wrfFrames.length - 1
+        ) {
+            return;
+        }
+
+        setSelectedValidTime(
+            wrfFrames[
+                currentIndex + 1
+            ].validTime,
+        );
+
+    }
+
+
+    /*
+     * We should always have a WRF frame because
+     * WRF currently defines the validation periods.
+     */
+    if (!wrfFrame) {
+
+        return (
+
+            <div className="border-b bg-white px-4 py-3">
+
+                <span className="text-sm text-red-600">
+                    No forecast available for selected time.
+                </span>
+
+            </div>
+
+        );
+
+    }
+
 
     return (
 
         <div className="border-b bg-white">
 
-            {/* Header */}
+            {/* Compact header */}
 
-            <div className="flex items-center justify-between px-4 pt-3">
+            <div
+                className="
+                    flex
+                    items-center
+                    justify-between
+                    px-4
+                    pt-2
+                "
+            >
 
                 <div>
 
-                    <h2 className="font-semibold text-lg">
+                    <h2 className="text-base font-semibold">
 
-                        IMD BFS Rainfall Forecast
+                        Rainfall Forecast Validation
 
                     </h2>
 
-                    <p className="text-sm text-slate-500">
+                </div>
 
-                        Run: {runDate.toUTCString()}
 
-                    </p>
+                <div
+                    className="
+                        text-xs
+                        text-slate-500
+                    "
+                >
+
+                    WRF Run:{" "}
+
+                    {
+                        wrfFrame
+                            .runTime
+                            .toUTCString()
+                    }
 
                 </div>
 
             </div>
 
+
+            {/* Timeline */}
+
             <ForecastTimeline />
 
-            {/* Status */}
 
-            <div className="flex items-center justify-between px-4 py-2 text-sm">
+            {/* Compact status + navigation */}
 
-                <div className="flex gap-5">
+            <div
+                className="
+                    flex
+                    items-center
+                    justify-between
+                    px-4
+                    pb-2
+                    text-sm
+                "
+            >
 
-                    <span>
+                <div
+                    className="
+                        flex
+                        items-center
+                        gap-4
+                    "
+                >
 
-                        <strong>{frame.leadHour} hr</strong>
+                    <span className="font-semibold">
+
+                        DAY {currentIndex + 1}
 
                     </span>
 
+
                     <span>
 
-                        Valid {frame.validDate.toDateString()}
+                        Valid{" "}
+
+                        {
+                            wrfFrame
+                                .validTime
+                                .toDateString()
+                        }
 
                     </span>
 
+
                     <span>
 
-                        24-hour Rainfall
+                        {
+                            wrfFrame
+                                .accumulationHours
+                        }-hour Rainfall
+
+                    </span>
+
+
+                    <span
+                        className={
+                            bfsFrame
+                                ? "text-green-600"
+                                : "text-slate-400"
+                        }
+                    >
+
+                        BFS{" "}
+
+                        {
+                            bfsFrame
+                                ? "available"
+                                : "unavailable"
+                        }
 
                     </span>
 
                 </div>
 
-                <div className="flex items-center gap-2">
 
-                    <button onClick={previous}>
+                <div
+                    className="
+                        flex
+                        items-center
+                        gap-3
+                    "
+                >
+
+                    <button
+
+                        onClick={previous}
+
+                        disabled={
+                            currentIndex <= 0
+                        }
+
+                        className="
+                            disabled:opacity-30
+                        "
+                    >
 
                         ◀
 
                     </button>
 
-                    <button onClick={next}>
+
+                    <span
+                        className="
+                            text-xs
+                            text-slate-500
+                        "
+                    >
+
+                        {currentIndex + 1}
+                        /
+                        {wrfFrames.length}
+
+                    </span>
+
+
+                    <button
+
+                        onClick={next}
+
+                        disabled={
+                            currentIndex >=
+                            wrfFrames.length - 1
+                        }
+
+                        className="
+                            disabled:opacity-30
+                        "
+                    >
 
                         ▶
-
-                    </button>
-
-                    <button onClick={toggle}>
-
-                        {playing ? "Pause" : "Play"}
 
                     </button>
 

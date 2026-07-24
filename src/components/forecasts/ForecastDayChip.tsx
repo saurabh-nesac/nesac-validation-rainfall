@@ -1,56 +1,99 @@
-// src\components\forecasts\ForecastDayChip.tsx
+// src/components/forecasts/ForecastDayChip.tsx
+
 import clsx from "clsx";
 
 import { useForecastStore } from "../../core/state/forecastStore";
 
+
 interface Props {
 
-    index: number;
+    validTime: Date;
 
 }
 
+
 export default function ForecastDayChip({
-
-    index,
-
+    validTime,
 }: Props) {
 
-    const frame =
+    const selectedValidTime =
         useForecastStore(
-            s => s.frames[index],
+            s => s.selectedValidTime,
         );
 
-    const current =
+    const setSelectedValidTime =
         useForecastStore(
-            s => s.currentIndex,
+            s => s.setSelectedValidTime,
         );
 
-    const select =
+
+    const wrfFrames =
         useForecastStore(
-            s => s.select,
+            s => s.wrfFrames,
         );
+
+
+    /*
+     * Determine which validation day this is.
+     */
+    const index =
+        wrfFrames.findIndex(
+            frame =>
+                frame.validTime.getTime()
+                === validTime.getTime(),
+        );
+
+
+    const selected =
+        selectedValidTime.getTime()
+        === validTime.getTime();
+
 
     return (
 
         <button
 
-            onClick={() => select(index)}
+            type="button"
+
+            onClick={() =>
+                setSelectedValidTime(
+                    validTime,
+                )
+            }
 
             className={clsx(
 
-                "rounded-md border px-4 py-2 text-sm",
+                `
+                min-w-20
+                rounded-md
+                border
+                px-4
+                py-1.5
+                text-sm
+                font-medium
+                transition
+                `,
 
-                current === index
+                selected
 
-                    ? "bg-blue-600 text-white"
+                    ? `
+                      border-blue-600
+                      bg-blue-600
+                      text-white
+                      `
 
-                    : "bg-white"
+                    : `
+                      border-slate-300
+                      bg-white
+                      text-slate-700
+                      hover:bg-slate-100
+                      `,
 
             )}
 
         >
 
-            DAY {frame.day}
+            DAY {index + 1}
 
         </button>
 

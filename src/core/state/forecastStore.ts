@@ -1,70 +1,88 @@
+// src/core/state/forecastStore.ts
+
 import { create } from "zustand";
 
-import type { ForecastFrame } from "../forecast/types";
+import {
+    buildWrfFrames,
+    buildBfsFrames,
+} from "../forecast/builder";
 
-import { buildForecastFrames } from "../forecast/builder";
+import type {
+    WrfFrame,
+    BfsFrame,
+} from "../forecast/types";
 
-const runDate =
-    new Date("2026-07-23T00:00:00Z");
 
 interface ForecastStore {
 
-    runDate: Date;
+    wrfFrames: WrfFrame[];
 
-    frames: ForecastFrame[];
+    bfsFrames: BfsFrame[];
 
-    currentIndex: number;
+    selectedValidTime: Date;
 
-    playing: boolean;
-
-    next(): void;
-
-    previous(): void;
-
-    select(index: number): void;
-
-    togglePlayback(): void;
+    setSelectedValidTime(
+        time: Date,
+    ): void;
 
 }
 
+
+const wrfRunTime =
+    new Date(
+        "2026-07-23T00:00:00Z",
+    );
+
+
+const bfsRunTime =
+    new Date(
+        "2026-07-23T00:00:00Z",
+    );
+
+
+const wrfFrames =
+    buildWrfFrames(
+        wrfRunTime,
+    );
+
+
+const bfsFrames =
+    buildBfsFrames(
+        bfsRunTime,
+    );
+
+
+if (wrfFrames.length === 0) {
+    throw new Error(
+        "WRF forecast contains no frames.",
+    );
+}
+
+
 export const useForecastStore =
-create<ForecastStore>((set) => ({
+    create<ForecastStore>(
+        (set) => ({
 
-    runDate,
+            wrfFrames,
 
-    frames:
-        buildForecastFrames(runDate),
+            bfsFrames,
 
-    currentIndex: 0,
+            /*
+             * DAY1 is the initial validation period.
+             */
+            selectedValidTime:
+                wrfFrames[0].validTime,
 
-    playing: false,
 
-    next: () =>
-        set((state) => ({
-            currentIndex:
-                Math.min(
-                    state.currentIndex + 1,
-                    state.frames.length - 1,
-                ),
-        })),
+            setSelectedValidTime:
+                (time) => {
 
-    previous: () =>
-        set((state) => ({
-            currentIndex:
-                Math.max(
-                    state.currentIndex - 1,
-                    0,
-                ),
-        })),
+                    set({
+                        selectedValidTime:
+                            time,
+                    });
 
-    select: (index) =>
-        set({
-            currentIndex: index,
+                },
+
         }),
-
-    togglePlayback: () =>
-        set((state) => ({
-            playing: !state.playing,
-        })),
-
-}));
+    );

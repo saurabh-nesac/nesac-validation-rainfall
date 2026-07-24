@@ -23,6 +23,6 @@ y -= -15    # move crop up
 
 cropped = img[y:y + crop_h, x:x + crop_w]
 
-cv2.imwrite(str(BASE / "DAY5_cropped.png"), cropped)
+cv2.imwrite(str(BASE / "DAY6_cropped.png"), cropped)
 
 print(f"Crop origin: ({x}, {y})")    

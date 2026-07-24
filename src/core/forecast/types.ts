@@ -1,19 +1,54 @@
-// src\core\forecast\types.ts
-export interface ForecastFrame {
+// src/core/forecast/types.ts
+
+export interface BaseForecastFrame {
 
     id: string;
 
     day: number;
 
-    leadHour: number;
-
     runTime: Date;
 
-    validDate: Date;
+    validTime: Date;
+
+    leadHour: number;
+
+    accumulationHours: number;
 
     title: string;
 
-    subtitle: string;
-
-    tileUrl: string;
 }
+
+
+export interface WrfFrame
+    extends BaseForecastFrame {
+
+    source: "wrf";
+
+    accumulationStartHour: number;
+
+    accumulationEndHour: number;
+
+    rainfallTileUrl: string;
+
+}
+
+
+export interface BfsFrame
+    extends BaseForecastFrame {
+
+    source: "bharatfs";
+
+    imageUrl: string;
+
+    coordinates: [
+        [number, number],
+        [number, number],
+        [number, number],
+        [number, number],
+    ];
+
+}
+
+
+export type ForecastFrame =
+    WrfFrame | BfsFrame;

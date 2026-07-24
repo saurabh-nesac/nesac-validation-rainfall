@@ -1,26 +1,16 @@
-//src\components\forecasts\MapWorkspace.tsx
 import ForecastToolbar from "./ForecastToolbar";
-
-
 import MapView from "../map/MapView";
 
 export default function MapWorkspace() {
-
     return (
-
-        <section className="flex flex-1 flex-col overflow-hidden">
+        <section className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden">
 
             <ForecastToolbar />
 
-
-            <div className="flex-1 relative">
-
+            <div className="relative flex flex-1 min-h-0 min-w-0">
                 <MapView />
-
             </div>
 
         </section>
-
     );
-
 }
